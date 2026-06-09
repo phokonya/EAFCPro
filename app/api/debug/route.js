@@ -110,8 +110,20 @@ export async function GET() {
     const { toArray } = await import("../../../lib/eaApi");
     const clubId = getKnownClubId("Harare");
     const raw = await getMemberSeasonStatsServer(clubId);
-    const members = toArray(raw).map(normalizeMember);
+    const rawArr = toArray(raw);
+    const members = rawArr.map(normalizeMember);
     out.members = `ok — ${members.length} members fetched`;
+
+    // Raw rating fields — shows exactly what EA returns before normalisation
+    out.rawRatings = rawArr.slice(0, 8).map((m) => ({
+      name: m.playername ?? m.name,
+      rating:         m.rating,
+      ratingAve:      m.ratingAve,
+      proOverall:     m.proOverall,
+      proOverallStr:  m.proOverallStr,
+      // normalised value we display:
+      displayed: normalizeMember(m).rating,
+    }));
   } catch (e) {
     out.members = `ERROR: ${e.message}`;
   }
