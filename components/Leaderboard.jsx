@@ -5,6 +5,7 @@ import { Crown, Medal, Award, ArrowUpDown } from "lucide-react";
 import { Card, SectionTitle, Skeleton, CopyButton } from "./ui";
 
 const COLUMNS = [
+  { key: "overall",      label: "OVR"          },
   { key: "goals",        label: "Goals"        },
   { key: "assists",      label: "Assists"       },
   { key: "rating",       label: "Avg rating"   },
@@ -93,6 +94,7 @@ export default function Leaderboard({ members, loading, clubName }) {
                     <th className="px-4 py-3 font-semibold">#</th>
                     <th className="px-4 py-3 font-semibold">Player</th>
                     <th className="px-4 py-3 font-semibold">Pos</th>
+                    <th className="px-4 py-3 text-right font-semibold">OVR</th>
                     <th className="px-4 py-3 text-right font-semibold">Goals</th>
                     <th className="px-4 py-3 text-right font-semibold">Assists</th>
                     <th className="px-4 py-3 text-right font-semibold">Passes</th>
@@ -123,6 +125,13 @@ export default function Leaderboard({ members, loading, clubName }) {
                         <td className="px-4 py-3 font-semibold">{p.name}</td>
                         <td className="px-4 py-3 text-club-black/60 dark:text-club-white/60">
                           {p.position}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {p.overall ? (
+                            <span className="inline-flex items-center justify-center rounded bg-club-black dark:bg-club-white text-white dark:text-club-black text-xs font-black w-8 h-6 tabular-nums">
+                              {p.overall}
+                            </span>
+                          ) : <span className="text-club-black/25 dark:text-club-white/25">—</span>}
                         </td>
                         <td className="px-4 py-3 text-right font-bold text-club-red">{p.goals}</td>
                         <td className="px-4 py-3 text-right">{p.assists}</td>
