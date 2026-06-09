@@ -40,6 +40,30 @@ export async function GET() {
     out.ea = `ERROR: ${e.message}`;
   }
 
+  // ── EA club info (raw — shows crest/image fields) ─────────────────────────
+  try {
+    const { getKnownClubId } = await import("../../../lib/eaApiServer");
+    const clubId = getKnownClubId("Harare");
+    const RELAY = "https://r.jina.ai/";
+    const url = `https://proclubs.ea.com/api/fc/clubs/info?platform=common-gen5&clubIds=${clubId}`;
+    const res = await fetch(`${RELAY}${url}`, {
+      headers: { "X-Return-Format": "text", Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+    const text = await res.text();
+    let cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "");
+    const json = JSON.parse(cleaned);
+    // Pull out ALL keys from the first club record that look image/crest related
+    const record = Array.isArray(json) ? json[0] : (Object.values(json)[0] || json);
+    const imageKeys = Object.entries(record || {})
+      .filter(([k]) => /crest|kit|image|logo|badge|asset|skin|avatar|thumb/i.test(k))
+      .reduce((o, [k, v]) => ({ ...o, [k]: v }), {});
+    out.clubInfoRaw = { allKeys: Object.keys(record || {}), imageKeys };
+  } catch (e) {
+    out.clubInfoRaw = `ERROR: ${e.message}`;
+  }
+
   // ── EA members ────────────────────────────────────────────────────────────
   try {
     const { getKnownClubId, getMemberSeasonStatsServer } = await import("../../../lib/eaApiServer");
