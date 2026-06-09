@@ -72,25 +72,20 @@ export default function MatchReports({ matches, loading, clubName }) {
                       </span>
                     </div>
 
-                    {/* Date */}
-                    <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
-                      {formatDate(m.timestamp)}
-                    </span>
-
-                    {/* Opponent form */}
-                    <div className="hidden sm:block shrink-0">
-                      <OpponentForm clubId={m.opponentId} />
-                    </div>
-
-                    {/* MOTM chip */}
+                    {/* MOTM chip — always visible */}
                     {motm && (
-                      <div className="hidden shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 sm:flex">
+                      <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                         <Star size={11} fill="currentColor" />
                         {motm.name}
                         <span className="opacity-70">·</span>
                         {motm.rating.toFixed(1)}
                       </div>
                     )}
+
+                    {/* Date */}
+                    <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
+                      {formatDate(m.timestamp)}
+                    </span>
 
                     <ChevronDown
                       size={16}
@@ -104,10 +99,13 @@ export default function MatchReports({ matches, loading, clubName }) {
                   {isOpen && (
                     <div className="border-t border-club-black/8 dark:border-club-white/8">
                       {/* Sub-header */}
-                      <div className="flex items-center justify-between gap-2 px-5 py-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
-                          Player performances · {formatDate(m.timestamp)}
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                        <div className="flex flex-wrap items-center gap-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
+                            Player performances · {formatDate(m.timestamp)}
+                          </p>
+                          <OpponentForm clubId={m.opponentId} label={`${m.opponentName} form`} />
+                        </div>
                         <CopyButton getText={() => formatMatchForDiscord(m, clubName)} label="Copy for Discord" />
                       </div>
 

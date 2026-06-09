@@ -284,20 +284,17 @@ function MatchRow({ match }) {
           <span className="truncate text-club-black/60 dark:text-club-white/60">{match.opponentName}</span>
         </div>
 
-        <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
-          {formatDate(match.timestamp)}
-        </span>
-
-        <div className="hidden sm:block shrink-0">
-          <OpponentForm clubId={match.opponentId} />
-        </div>
-
+        {/* MOTM chip — always visible */}
         {motm && (
-          <div className="hidden shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 sm:flex">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
             <Star size={11} fill="currentColor" />
             {motm.name} · {motm.rating?.toFixed(1)}
           </div>
         )}
+
+        <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
+          {formatDate(match.timestamp)}
+        </span>
 
         <ChevronDown
           size={16}
@@ -305,12 +302,15 @@ function MatchRow({ match }) {
         />
       </button>
 
-      {open && match.players?.length > 0 && (
+      {open && (
         <div className="border-t border-club-black/8 dark:border-club-white/8 pb-2">
-          <p className="px-5 py-2 text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
-            Player performances · {formatDate(match.timestamp)}
-          </p>
-          <PlayerTable players={match.players} />
+          <div className="flex flex-wrap items-center gap-4 px-5 py-2">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
+              Player performances · {formatDate(match.timestamp)}
+            </p>
+            <OpponentForm clubId={match.opponentId} label={`${match.opponentName} form`} />
+          </div>
+          {match.players?.length > 0 && <PlayerTable players={match.players} />}
         </div>
       )}
     </Card>
