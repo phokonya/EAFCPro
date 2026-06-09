@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ChevronDown, Search, Star } from "lucide-react";
-import { Card, ResultBadge, Skeleton } from "../../components/ui";
+import { Card, ResultBadge, Skeleton, OpponentForm } from "../../components/ui";
 import { useTheme } from "../../lib/useTheme";
 
 const CLUB_ID   = 6493883;
@@ -287,6 +287,10 @@ function MatchRow({ match }) {
         <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
           {formatDate(match.timestamp)}
         </span>
+
+        <div className="hidden sm:block shrink-0">
+          <OpponentForm clubId={match.opponentId} />
+        </div>
 
         {motm && (
           <div className="hidden shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 sm:flex">

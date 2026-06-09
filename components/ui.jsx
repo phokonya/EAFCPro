@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getClubForm } from "../lib/eaApi";
 
 // Small shared UI primitives reused across dashboard sections — kept in one
 // file since each is a few lines and they're always used together.
@@ -108,5 +109,46 @@ export function CopyButton({ getText, label = "Copy for Discord" }) {
     >
       {copied ? "Copied ✓" : label}
     </button>
+  );
+}
+
+const FORM_COLORS = {
+  W: "bg-emerald-500 text-white",
+  D: "bg-amber-400 text-black",
+  L: "bg-red-500 text-white",
+};
+
+// Fetches and renders the last 5 results for a given EA club ID.
+// Fetching is deferred until the component mounts so it never fires
+// for every match at once — it's only triggered when the row is visible/expanded.
+export function OpponentForm({ clubId }) {
+  const [form, setForm] = useState(null);
+
+  useEffect(() => {
+    if (!clubId) return;
+    let cancelled = false;
+    getClubForm(clubId)
+      .then((f) => { if (!cancelled) setForm(f); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [clubId]);
+
+  if (!clubId || form === null) return null;
+  if (form === "") return null;
+
+  return (
+    <span className="flex items-center gap-0.5 shrink-0">
+      <span className="mr-1 text-[10px] font-semibold uppercase tracking-wide text-club-black/40 dark:text-club-white/40">
+        Form
+      </span>
+      {form.split("").map((r, i) => (
+        <span
+          key={i}
+          className={`inline-flex h-4 w-4 items-center justify-center rounded-sm text-[9px] font-black ${FORM_COLORS[r] ?? "bg-club-black/20 text-club-black"}`}
+        >
+          {r}
+        </span>
+      ))}
+    </span>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Star } from "lucide-react";
-import { Card, SectionTitle, ResultBadge, Skeleton, CopyButton } from "./ui";
+import { Card, SectionTitle, ResultBadge, Skeleton, CopyButton, OpponentForm } from "./ui";
 
 const POS_COLORS = {
   GK:  "bg-amber-400/20 text-amber-600 dark:text-amber-400",
@@ -76,6 +76,11 @@ export default function MatchReports({ matches, loading, clubName }) {
                     <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
                       {formatDate(m.timestamp)}
                     </span>
+
+                    {/* Opponent form */}
+                    <div className="hidden sm:block shrink-0">
+                      <OpponentForm clubId={m.opponentId} />
+                    </div>
 
                     {/* MOTM chip */}
                     {motm && (
