@@ -8,27 +8,28 @@ import MatchReports from "../components/MatchReports";
 import FormTracker from "../components/FormTracker";
 import MvpCard from "../components/MvpCard";
 import SquadAwards from "../components/SquadAwards";
-import ClubWire from "../components/ClubWire";
 import HeadToHead from "../components/HeadToHead";
 import CarryMeter from "../components/CarryMeter";
 import TrophyRoom from "../components/TrophyRoom";
 import HarareTimes from "../components/HarareTimes";
 import SocialFeed from "../components/SocialFeed";
+import SeasonStats from "../components/SeasonStats";
 import DiscordShare from "../components/DiscordShare";
 import { StatusBanner } from "../components/ui";
 import { useTheme } from "../lib/useTheme";
 import {
   searchClubs,
   getClubInfo,
-  getLeagueMatches,
+  getClubOverallStats,
+  getStoredMatches,
   getMemberSeasonStats,
   toArray,
 } from "../lib/eaApi";
 import {
-  buildMatchHistory,
   computeMvpRanking,
   computeSquadAwards,
   normalizeClubOverview,
+  normalizeOverallStats,
   normalizeMember,
 } from "../lib/stats";
 
@@ -40,6 +41,7 @@ export default function DashboardPage() {
   const [query, setQuery] = useState(DEFAULT_CLUB_NAME);
   const [club, setClub] = useState(null); // { clubId, name }
   const [overview, setOverview] = useState(null);
+  const [overallStats, setOverallStats] = useState(null);
   const [rawMatches, setRawMatches] = useState([]);
   const [members, setMembers] = useState([]);
 
@@ -51,6 +53,7 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     setBannerNote(null);
+    setOverallStats(null);
     setQuery(name);
 
     try {
@@ -69,20 +72,18 @@ export default function DashboardPage() {
       const clubId = found.clubId ?? found.clubID ?? found.id;
       setClub({ clubId, name: found.name || name });
 
-      const [infoRes, matchesRes, membersRes] = await Promise.allSettled([
+      const [infoRes, storedMatchesRes, membersRes, overallRes] = await Promise.allSettled([
         getClubInfo(clubId),
-        getLeagueMatches(clubId),
+        getStoredMatches(clubId),   // fetches from DB (also syncs latest EA data)
         getMemberSeasonStats(clubId),
+        getClubOverallStats(clubId),
       ]);
 
-      const matches = matchesRes.status === "fulfilled" ? toArray(matchesRes.value) : [];
+      // storedMatchesRes returns already-normalized match objects
+      const storedMatches = storedMatchesRes.status === "fulfilled" ? storedMatchesRes.value : [];
 
-      // EA retired the seasonal-stats endpoint that used to supply the club's
-      // record, so we derive wins/draws/losses/goals directly from its recent
-      // league matches instead — a "current form" record rather than a
-      // full-season one, but it's real data and arguably more relevant here.
-      const recentMatches = clubId ? buildMatchHistory(matches, clubId, matches.length) : [];
-      const record = recentMatches.reduce(
+      // Derive club record from full history
+      const record = storedMatches.reduce(
         (acc, m) => {
           if (m.result === "W") acc.wins += 1;
           else if (m.result === "D") acc.draws += 1;
@@ -105,10 +106,15 @@ export default function DashboardPage() {
         played: record.wins + record.draws + record.losses,
       });
 
-      setRawMatches(matches);
+      // Store pre-normalized matches directly — no need to re-run buildMatchHistory
+      setRawMatches(storedMatches);
       setMembers(membersRes.status === "fulfilled" ? toArray(membersRes.value) : []);
 
-      const anyFailed = [infoRes, matchesRes, membersRes].some((r) => r.status === "rejected");
+      if (overallRes.status === "fulfilled") {
+        setOverallStats(normalizeOverallStats(overallRes.value, infoRes.value ?? null));
+      }
+
+      const anyFailed = [infoRes, storedMatchesRes, membersRes, overallRes].some((r) => r.status === "rejected");
       if (anyFailed) {
         setBannerNote(
           "Some EA endpoints didn't respond — showing what we could load (cached data is used where available)."
@@ -133,17 +139,46 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Background sync — polls every 10 minutes while the page is open.
+  // EA only returns the latest 5 matches per call, so polling at this interval
+  // means we capture a new match within ~10 min of it appearing in EA's API.
+  useEffect(() => {
+    const POLL_MS = 10 * 60 * 1000; // 10 minutes
+
+    const poll = async () => {
+      const id = club?.clubId;
+      if (!id) return;
+      try {
+        const fresh = await getStoredMatches(id);
+        // Only update state if we actually got new matches
+        setRawMatches((prev) => {
+          if (fresh.length === prev.length) return prev;
+          // Check if the newest match timestamp changed
+          if (fresh[0]?.timestamp === prev[0]?.timestamp) return prev;
+          return fresh;
+        });
+      } catch {
+        // background poll — fail silently
+      }
+    };
+
+    const id = setInterval(poll, POLL_MS);
+    return () => clearInterval(id);
+  }, [club?.clubId]);
+
   const clubName = club?.name || query;
   const clubId = club?.clubId;
 
-  const matchHistory = useMemo(
-    () => (clubId ? buildMatchHistory(rawMatches, clubId, 10) : []),
-    [rawMatches, clubId]
-  );
+  // rawMatches is already normalized and sorted newest-first from /api/matches
+  // Display history (last 10) — match reports, form chart
+  const matchHistory = useMemo(() => rawMatches.slice(0, 10), [rawMatches]);
+
+  // Full history — weekly MVP / hot / cold (all stored matches)
+  const allMatchHistory = useMemo(() => rawMatches, [rawMatches]);
 
   const normalizedMembers = useMemo(() => members.map(normalizeMember), [members]);
 
-  const mvpRanking = useMemo(() => computeMvpRanking(matchHistory), [matchHistory]);
+  const mvpRanking = useMemo(() => computeMvpRanking(allMatchHistory), [allMatchHistory]);
 
   const squadAwards = useMemo(() => computeSquadAwards(normalizedMembers), [normalizedMembers]);
 
@@ -181,6 +216,7 @@ export default function DashboardPage() {
           loading={loading}
           error={error}
           overview={overview}
+          form={matchHistory.map((m) => m.result)}
           clubName={clubName}
           clubId={clubId}
         />
@@ -193,24 +229,17 @@ export default function DashboardPage() {
 
         {!error && (
           <>
+            <SeasonStats stats={overallStats} loading={loading} currentDivision={overview?.division} />
             <div id="community" className="grid grid-cols-1 lg:grid-cols-[2fr_1fr]">
               <HarareTimes />
               <SocialFeed clubId={clubId} clubName={clubName} />
             </div>
             <Leaderboard members={normalizedMembers} loading={loading} clubName={clubName} />
             <MatchReports matches={matchHistory} loading={loading} clubName={clubName} clubId={clubId} />
-            <FormTracker matches={matchHistory} loading={loading} />
+            <FormTracker matches={matchHistory} allMatches={allMatchHistory} loading={loading} />
             <MvpCard ranking={mvpRanking} loading={loading} clubName={clubName} clubId={clubId} />
             <SquadAwards awards={squadAwards} loading={loading} clubName={clubName} />
             <TrophyRoom clubName={clubName} />
-            <ClubWire
-              clubName={clubName}
-              overview={overview}
-              lastMatch={lastMatch}
-              mvp={mvpRanking[0]}
-              awards={squadAwards}
-              ready={!loading && !!overview}
-            />
             <HeadToHead members={normalizedMembers} />
             <CarryMeter members={normalizedMembers} loading={loading} />
 

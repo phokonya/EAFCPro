@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, History } from "lucide-react";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -41,6 +41,14 @@ export default function NavBar({ theme, onToggleTheme }) {
             </a>
           ))}
         </nav>
+
+        <a
+          href="/history"
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-badge border border-club-red/40 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:bg-club-red/20 hover:text-white"
+        >
+          <History size={13} />
+          History
+        </a>
 
         <button
           type="button"

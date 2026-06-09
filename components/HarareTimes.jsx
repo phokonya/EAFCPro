@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, RefreshCw, AlertTriangle } from "lucide-react";
+import { ChevronDown, ChevronUp, RefreshCw, AlertTriangle, ImageOff } from "lucide-react";
 import { Card, SectionTitle, Pill, Skeleton } from "./ui";
 import { NEWS_CATEGORIES } from "../lib/newsroom";
 
@@ -25,6 +25,29 @@ function formatDate(ts) {
   return new Date(ts).toLocaleDateString(undefined, {
     weekday: "short", day: "numeric", month: "short", year: "numeric",
   });
+}
+
+function ArticleImage({ prompt, accent, icon, className = "" }) {
+  const [failed, setFailed] = useState(false);
+  if (!prompt || failed) {
+    return (
+      <div className={`flex items-center justify-center bg-gradient-to-br text-5xl ${accent} ${className}`}>
+        {failed ? <ImageOff size={28} className="opacity-30" /> : icon}
+      </div>
+    );
+  }
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}&width=800&height=450&nologo=true`;
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <img
+        src={url}
+        alt=""
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
+    </div>
+  );
 }
 
 function ArticleBody({ article }) {
@@ -212,28 +235,37 @@ export default function HarareTimes() {
         <>
           {featured && (
             <Card className="mb-6 overflow-hidden">
-              <div className={`bg-gradient-to-br ${metaFor(featured.category).accent} px-6 py-10 sm:px-10 sm:py-14`}>
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <Pill tone="red">{featured.category}</Pill>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-club-black/50 dark:text-club-white/60">
-                    {publishedLabel} · The Harare Times
-                  </span>
+              <div className="relative">
+                <ArticleImage
+                  prompt={featured.imagePrompt}
+                  accent={metaFor(featured.category).accent}
+                  icon={metaFor(featured.category).icon}
+                  className="h-56 sm:h-72 w-full"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 sm:px-10">
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <Pill tone="red">{featured.category}</Pill>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-white/70">
+                      {publishedLabel} · The Harare Times
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+                    {featured.headline}
+                  </h3>
+                  <p className="mt-2 max-w-2xl text-sm text-white/80 sm:text-base line-clamp-2">
+                    {featured.summary}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(featured.id)}
+                    className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-white hover:text-club-red transition-colors"
+                  >
+                    {expandedId === featured.id
+                      ? <>Hide story <ChevronUp size={14} /></>
+                      : <>Read full story <ChevronDown size={14} /></>}
+                  </button>
                 </div>
-                <h3 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                  {featured.headline}
-                </h3>
-                <p className="mt-3 max-w-2xl text-sm text-club-black/70 dark:text-club-white/80 sm:text-base">
-                  {featured.summary}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(featured.id)}
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-club-red"
-                >
-                  {expandedId === featured.id
-                    ? <>Hide story <ChevronUp size={14} /></>
-                    : <>Read full story <ChevronDown size={14} /></>}
-                </button>
               </div>
               {expandedId === featured.id && <ArticleBody article={featured} />}
             </Card>
@@ -264,9 +296,12 @@ export default function HarareTimes() {
               const expanded = expandedId === article.id;
               return (
                 <Card key={article.id} className="flex flex-col overflow-hidden">
-                  <div className={`flex h-28 items-center justify-center bg-gradient-to-br text-5xl ${meta.accent}`}>
-                    {meta.icon}
-                  </div>
+                  <ArticleImage
+                    prompt={article.imagePrompt}
+                    accent={meta.accent}
+                    icon={meta.icon}
+                    className="h-36 w-full"
+                  />
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <Pill tone="red">{article.category}</Pill>

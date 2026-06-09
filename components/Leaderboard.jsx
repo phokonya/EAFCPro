@@ -5,15 +5,17 @@ import { Crown, Medal, Award, ArrowUpDown } from "lucide-react";
 import { Card, SectionTitle, Skeleton, CopyButton } from "./ui";
 
 const COLUMNS = [
-  { key: "goals", label: "Goals" },
-  { key: "assists", label: "Assists" },
-  { key: "rating", label: "Avg rating" },
-  { key: "matches", label: "Matches" },
-  { key: "passesMade", label: "Passes" },
-  { key: "tackleSuccess", label: "Tackle %" },
-  { key: "cleanSheets", label: "Clean sheets" },
-  { key: "motm", label: "MOTM" },
-  { key: "redCards", label: "Cards" },
+  { key: "goals",        label: "Goals"        },
+  { key: "assists",      label: "Assists"       },
+  { key: "rating",       label: "Avg rating"   },
+  { key: "matches",      label: "Matches"      },
+  { key: "shots",        label: "Shots"        },
+  { key: "shotAccuracy", label: "Shot %"       },
+  { key: "passesMade",   label: "Passes"       },
+  { key: "tackleSuccess", label: "Tackle %"   },
+  { key: "cleanSheets",  label: "Clean sheets" },
+  { key: "motm",         label: "MOTM"         },
+  { key: "redCards",     label: "Cards"        },
 ];
 
 const RANK_BADGES = [
@@ -95,6 +97,7 @@ export default function Leaderboard({ members, loading, clubName }) {
                     <th className="px-4 py-3 font-semibold">Pos</th>
                     <th className="px-4 py-3 text-right font-semibold">Goals</th>
                     <th className="px-4 py-3 text-right font-semibold">Assists</th>
+                    <th className="px-4 py-3 text-right font-semibold">Shots / Acc</th>
                     <th className="px-4 py-3 text-right font-semibold">Passes</th>
                     <th className="px-4 py-3 text-right font-semibold">Tackle %</th>
                     <th className="px-4 py-3 text-right font-semibold">Clean sheets</th>
@@ -126,6 +129,16 @@ export default function Leaderboard({ members, loading, clubName }) {
                         </td>
                         <td className="px-4 py-3 text-right font-bold text-club-red">{p.goals}</td>
                         <td className="px-4 py-3 text-right">{p.assists}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">
+                          {p.shots > 0 ? (
+                            <span>
+                              {p.shots}
+                              {p.shotAccuracy > 0 && (
+                                <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">({p.shotAccuracy.toFixed(0)}%)</span>
+                              )}
+                            </span>
+                          ) : <span className="text-club-black/25 dark:text-club-white/25">—</span>}
+                        </td>
                         <td className="px-4 py-3 text-right">{p.passesMade}</td>
                         <td className="px-4 py-3 text-right">{p.tackleSuccess.toFixed(0)}%</td>
                         <td className="px-4 py-3 text-right">{p.cleanSheets}</td>

@@ -20,7 +20,7 @@ export default function CarryMeter({ members, loading }) {
     <section id="carry-meter" className="scroll-mt-20 py-12">
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle
-          eyebrow="(goals + assists) ÷ matches × avg rating"
+          eyebrow="Season contribution"
           title="Carry Meter"
         />
 

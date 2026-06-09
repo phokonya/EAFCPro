@@ -11,6 +11,7 @@ export default function ClubHeader({
   loading,
   error,
   overview,
+  form,
   clubName,
   clubId,
 }) {
@@ -45,7 +46,7 @@ export default function ClubHeader({
               Harare <span className="text-club-red">Dashboard</span>
             </h1>
             <p className="mt-2 max-w-xl text-sm text-club-black/60 dark:text-club-white/60">
-              Live stats, banter, and bragging rights — straight from EA&apos;s Pro Clubs servers.
+              Live stats, banter, and bragging rights.
             </p>
           </div>
 
@@ -125,7 +126,7 @@ export default function ClubHeader({
                   </div>
                 </div>
               </div>
-              <RecordPills overview={overview} />
+              <FormStrip form={form} overview={overview} />
             </div>
 
             <div className="grid grid-cols-2 gap-px overflow-hidden border-t border-club-black/10 dark:border-club-white/10 bg-club-black/10 dark:bg-club-white/10 sm:grid-cols-4">
@@ -157,36 +158,39 @@ export default function ClubHeader({
   );
 }
 
-function RecordPills({ overview }) {
-  const total = overview.played || 1;
-  const winPct = Math.round((overview.wins / total) * 100);
-  return (
-    <div className="flex items-center gap-3 rounded-card border border-club-black/10 dark:border-club-white/10 bg-club-black/5 dark:bg-club-white/5 px-4 py-3">
-      <div className="text-right">
-        <p className="text-2xl font-black text-club-red">{winPct}%</p>
-        <p className="text-[11px] uppercase tracking-wide text-club-black/50 dark:text-club-white/50">
-recent win rate
-        </p>
-      </div>
-      <div className="flex gap-1.5">
-        <RecordChip value={overview.wins} label="W" tone="emerald" />
-        <RecordChip value={overview.draws} label="D" tone="amber" />
-        <RecordChip value={overview.losses} label="L" tone="red" />
-      </div>
-    </div>
-  );
-}
+const RESULT_STYLES = {
+  W: { bg: "bg-emerald-500", text: "text-white", label: "W" },
+  D: { bg: "bg-amber-400",   text: "text-white", label: "D" },
+  L: { bg: "bg-club-red",    text: "text-white", label: "L" },
+};
 
-function RecordChip({ value, label, tone }) {
-  const tones = {
-    emerald: "bg-emerald-500/15 text-emerald-500",
-    amber: "bg-amber-500/15 text-amber-500",
-    red: "bg-club-red/15 text-club-red",
-  };
+function FormStrip({ form = [], overview }) {
+  const recent = form.slice(0, 5);
+  const total = overview?.played || 1;
+  const winPct = Math.round(((overview?.wins || 0) / total) * 100);
+
   return (
-    <div className={`flex flex-col items-center justify-center rounded-badge px-2.5 py-1.5 ${tones[tone]}`}>
-      <span className="text-sm font-extrabold leading-none">{value}</span>
-      <span className="text-[10px] font-semibold leading-none mt-1">{label}</span>
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex items-center gap-1.5">
+        {recent.length === 0
+          ? <span className="text-xs text-club-black/40 dark:text-club-white/40">No recent matches</span>
+          : recent.map((r, i) => {
+              const s = RESULT_STYLES[r] || RESULT_STYLES.D;
+              return (
+                <span
+                  key={i}
+                  className={`inline-flex items-center justify-center rounded-md font-black text-sm ${s.bg} ${s.text}`}
+                  style={{ width: 36, height: 36 }}
+                  title={r === "W" ? "Win" : r === "L" ? "Loss" : "Draw"}
+                >
+                  {s.label}
+                </span>
+              );
+            })}
+      </div>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-club-black/45 dark:text-club-white/45">
+        Form · {winPct}% win rate
+      </p>
     </div>
   );
 }

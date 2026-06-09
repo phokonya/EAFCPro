@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Users, AlertTriangle, RefreshCw } from "lucide-react";
+import { useEffect, useState, memo } from "react";
+import { Users, AlertTriangle, Share2 } from "lucide-react";
 import { Card, SectionTitle, Skeleton } from "./ui";
 import ClubCrest from "./ClubCrest";
 
@@ -30,12 +30,32 @@ function avatarColor(name) {
   return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
 }
 
-function FanPost({ reaction }) {
+function avatarUrl(name) {
+  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(name)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
+
+function FanPost({ reaction, clubName }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  function shareOnWhatsApp() {
+    const text = `${reaction.name} on ${clubName}:\n"${reaction.message}"\n\nvia Harare FC Dashboard`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  }
+
   return (
-    <div className="flex gap-3 py-3 border-b border-club-black/8 dark:border-club-white/8 last:border-0">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${avatarColor(reaction.name)}`}>
-        {initials(reaction.name)}
-      </div>
+    <div className="group flex gap-3 py-3 border-b border-club-black/8 dark:border-club-white/8 last:border-0">
+      {imgFailed ? (
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${avatarColor(reaction.name)}`}>
+          {initials(reaction.name)}
+        </div>
+      ) : (
+        <img
+          src={avatarUrl(reaction.name)}
+          alt={reaction.name}
+          onError={() => setImgFailed(true)}
+          className="h-9 w-9 shrink-0 rounded-full object-cover bg-club-black/5 dark:bg-club-white/5"
+        />
+      )}
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 flex-wrap">
           <span className="text-xs font-bold text-club-black dark:text-club-white">{reaction.name}</span>
@@ -45,6 +65,13 @@ function FanPost({ reaction }) {
           {reaction.message}
         </p>
       </div>
+      <button
+        onClick={shareOnWhatsApp}
+        title="Share on WhatsApp"
+        className="shrink-0 self-center opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-emerald-500/10 text-club-black/30 hover:text-emerald-500 dark:text-club-white/30 dark:hover:text-emerald-400"
+      >
+        <Share2 size={13} />
+      </button>
     </div>
   );
 }
@@ -145,7 +172,7 @@ export default function SocialFeed({ clubId, clubName }) {
         {status === "ok" && (
           <div>
             {reactions.map((r) => (
-              <FanPost key={r.id} reaction={r} />
+              <FanPost key={r.id} reaction={r} clubName={clubName} />
             ))}
           </div>
         )}

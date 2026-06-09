@@ -5,11 +5,11 @@ import { Flame, Snowflake } from "lucide-react";
 import { Card, SectionTitle, ResultBadge, Skeleton } from "./ui";
 import { computeStreak, computeHotAndCold } from "../lib/stats";
 
-export default function FormTracker({ matches, loading }) {
+export default function FormTracker({ matches, allMatches, loading }) {
   const recentFirst = matches.slice(0, 5);
   const lastFive = [...recentFirst].reverse(); // oldest -> newest, left to right
   const streak = computeStreak(matches.map((m) => m.result));
-  const { hot, cold } = computeHotAndCold(matches);
+  const { hot, cold, hotIsThreshold, coldIsThreshold } = computeHotAndCold(allMatches ?? matches);
 
   const sparklineData = [...matches]
     .slice(0, 10)
@@ -90,16 +90,18 @@ export default function FormTracker({ matches, loading }) {
 
             <Card className="p-5">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-orange-500">
-                <Flame size={14} /> Hot right now (avg &gt; 7.5 in last 3)
+                <Flame size={14} />
+                {hotIsThreshold ? "Hot right now (avg > 7.5, last 10)" : "Top performers (last 10 games)"}
               </p>
-              <PlayerPillList players={hot} empty="Nobody's on fire this week." tone="hot" />
+              <PlayerPillList players={hot} empty="Not enough match data yet." tone="hot" />
             </Card>
 
             <Card className="p-5">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-500">
-                <Snowflake size={14} /> Ice cold (avg &lt; 6.5 in last 3)
+                <Snowflake size={14} />
+                {coldIsThreshold ? "Ice cold (avg < 6.5, last 10)" : "Needs improvement (last 10 games)"}
               </p>
-              <PlayerPillList players={cold} empty="Nobody's in the freezer — solid week." tone="cold" />
+              <PlayerPillList players={cold} empty="Not enough match data yet." tone="cold" />
             </Card>
           </div>
         )}

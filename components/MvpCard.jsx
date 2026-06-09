@@ -8,24 +8,33 @@ import ClubCrest from "./ClubCrest";
 export default function MvpCard({ ranking, loading, clubName, clubId }) {
   const cardRef = useRef(null);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(null);
 
   const [mvp, second, third] = ranking;
 
   async function handleSaveImage() {
     if (!cardRef.current) return;
     setExporting(true);
+    setExportError(null);
     try {
       const html2canvas = (await import("html2canvas")).default;
       const canvas = await html2canvas(cardRef.current, {
         backgroundColor: "#111111",
         scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
       });
+      const dataUrl = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.download = `${clubName.replace(/\s+/g, "-").toLowerCase()}-mvp.png`;
-      link.href = canvas.toDataURL("image/png");
+      link.href = dataUrl;
+      document.body.appendChild(link);
       link.click();
-    } catch {
-      // canvas export is a nice-to-have — fail silently, copy button still works
+      document.body.removeChild(link);
+    } catch (err) {
+      setExportError("Download failed — try the copy button instead.");
+      console.error("html2canvas error:", err);
     } finally {
       setExporting(false);
     }
@@ -47,21 +56,26 @@ export default function MvpCard({ ranking, loading, clubName, clubId }) {
     <section id="mvp" className="scroll-mt-20 py-12">
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle
-          eyebrow="Computed from the last 3 matches"
-          title="MVP of the Week"
+          eyebrow="Last 10 games"
+          title="MVP"
           action={
             mvp && (
-              <div className="flex gap-2">
-                <CopyButton getText={() => discordText} />
-                <button
-                  type="button"
-                  onClick={handleSaveImage}
-                  disabled={exporting}
-                  className="inline-flex items-center gap-1.5 rounded-badge border border-club-black/15 dark:border-club-white/15 px-3 py-1.5 text-xs font-semibold transition hover:border-club-red hover:text-club-red disabled:opacity-50"
-                >
-                  <Download size={13} />
-                  {exporting ? "Saving…" : "Save image"}
-                </button>
+              <div className="flex flex-col items-end gap-1">
+                <div className="flex gap-2">
+                  <CopyButton getText={() => discordText} />
+                  <button
+                    type="button"
+                    onClick={handleSaveImage}
+                    disabled={exporting}
+                    className="inline-flex items-center gap-1.5 rounded-badge border border-club-black/15 dark:border-club-white/15 px-3 py-1.5 text-xs font-semibold transition hover:border-club-red hover:text-club-red disabled:opacity-50"
+                  >
+                    <Download size={13} />
+                    {exporting ? "Saving…" : "Save image"}
+                  </button>
+                </div>
+                {exportError && (
+                  <p className="text-[11px] text-red-500">{exportError}</p>
+                )}
               </div>
             )
           }
@@ -71,7 +85,7 @@ export default function MvpCard({ ranking, loading, clubName, clubId }) {
           <Skeleton className="h-64" />
         ) : !mvp ? (
           <Card className="p-6 text-sm text-club-black/50 dark:text-club-white/50">
-            Not enough recent match data to crown an MVP yet — get a few games in!
+            No match data yet — get some games in!
           </Card>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -102,9 +116,6 @@ export default function MvpCard({ ranking, loading, clubName, clubId }) {
                 <MiniStat label="MOTM" value={mvp.motm} />
               </div>
 
-              <p className="relative mt-6 text-xs text-white/40">
-                Score = (goals×3) + (assists×2) + (avg rating×1) + (MOTM×5), last 3 matches
-              </p>
             </div>
 
             <Card className="p-5">

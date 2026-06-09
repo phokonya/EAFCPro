@@ -40,45 +40,64 @@ export async function GET() {
     out.ea = `ERROR: ${e.message}`;
   }
 
-  // ── EA club raw fields (crest hunt) ──────────────────────────────────────
+  // ── Crest hunt: look inside match clubs data + dedicated endpoint ─────────
   try {
     const { getKnownClubId } = await import("../../../lib/eaApiServer");
     const clubId = getKnownClubId("Harare");
+    const id = String(clubId);
     const RELAY = "https://r.jina.ai/";
 
     async function rawEA(path) {
-      const url = `https://proclubs.ea.com/api/fc/${path}`;
-      const res = await fetch(`${RELAY}${url}`, {
+      const res = await fetch(`${RELAY}https://proclubs.ea.com/api/fc/${path}`, {
         headers: { "X-Return-Format": "text", Accept: "application/json" },
         cache: "no-store",
         signal: AbortSignal.timeout(12000),
       });
       const text = await res.text();
-      const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "");
-      return JSON.parse(cleaned);
+      return JSON.parse(text.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```\s*$/i,""));
     }
 
-    // Try three endpoints and collect ALL top-level keys from the first record
     const results = {};
-    for (const [label, path] of [
-      ["search",   `clubs/search?platform=common-gen5&clubName=Harare`],
-      ["info",     `clubs/info?platform=common-gen5&clubIds=${clubId}`],
-      ["seasonal", `clubs/seasonalStats?platform=common-gen5&clubIds=${clubId}`],
-    ]) {
-      try {
-        const json = await rawEA(path);
-        const arr = Array.isArray(json) ? json : Object.values(json);
-        const rec = arr[0] || {};
-        results[label] = {
-          keys: Object.keys(rec),
-          kitRelated: Object.fromEntries(
-            Object.entries(rec).filter(([k]) => /kit|crest|skin|image|logo|badge|avatar|custom/i.test(k))
-          ),
-        };
-      } catch (e) {
-        results[label] = `ERROR: ${e.message}`;
-      }
-    }
+
+    // 1) Look at the club entry inside the first match response
+    try {
+      const matches = await rawEA(`clubs/matches?platform=common-gen5&matchType=leagueMatch&clubIds=${clubId}`);
+      const firstMatch = Array.isArray(matches) ? matches[0] : Object.values(matches)[0];
+      const clubEntry = firstMatch?.clubs?.[id] || {};
+      results.matchClubEntry = {
+        allKeys: Object.keys(clubEntry),
+        kitRelated: Object.fromEntries(
+          Object.entries(clubEntry).filter(([k]) => /kit|crest|skin|image|logo|badge|avatar|custom/i.test(k))
+        ),
+        detailsKeys: Object.keys(clubEntry.details || {}),
+        detailsKitRelated: Object.fromEntries(
+          Object.entries(clubEntry.details || {}).filter(([k]) => /kit|crest|skin|image|logo|badge|avatar|custom/i.test(k))
+        ),
+      };
+    } catch (e) { results.matchClubEntry = `ERROR: ${e.message}`; }
+
+    // 2) Dedicated crest images endpoint
+    try {
+      const json = await rawEA(`clubs/crestImages?platform=common-gen5&clubIds=${clubId}`);
+      results.crestImages = json;
+    } catch (e) { results.crestImages = `ERROR: ${e.message}`; }
+
+    // 3) overallStats endpoint
+    try {
+      const json = await rawEA(`clubs/overallStats?platform=common-gen5&clubIds=${clubId}`);
+      const arr = Array.isArray(json) ? json : Object.values(json);
+      const rec = arr[0] || {};
+      results.overallStats = { allKeys: Object.keys(rec), rawRecord: rec };
+    } catch (e) { results.overallStats = `ERROR: ${e.message}`; }
+
+    // 4) clubs/info — full dump to see all available fields
+    try {
+      const json = await rawEA(`clubs/info?platform=common-gen5&clubIds=${clubId}`);
+      const arr = Array.isArray(json) ? json : Object.values(json);
+      const rec = arr[0] || {};
+      results.clubInfo = { allKeys: Object.keys(rec), rawRecord: rec };
+    } catch (e) { results.clubInfo = `ERROR: ${e.message}`; }
+
     out.crestHunt = results;
   } catch (e) {
     out.crestHunt = `ERROR: ${e.message}`;
