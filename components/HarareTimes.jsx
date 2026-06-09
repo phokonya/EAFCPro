@@ -193,7 +193,7 @@ export default function HarareTimes() {
     setExpandedId((cur) => (cur === id ? null : id));
   }
 
-  const articles       = edition?.articles ?? [];
+  const articles       = (edition?.articles ?? []).filter((a) => a.category !== "TRANSFER NEWS");
   const featured       = articles.find((a) => a.featured) ?? articles[0] ?? null;
   const rest           = articles.filter((a) => a !== featured);
   const categories     = ["ALL", ...Array.from(new Set(rest.map((a) => a.category)))];
