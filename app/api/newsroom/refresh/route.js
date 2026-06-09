@@ -39,7 +39,8 @@ export async function POST() {
     // EA unreachable — fall back to time-based decision
   }
 
-  const newMatch  = latestMatchId !== null && stored?.latestMatchId !== String(latestMatchId);
+  const newMatch  = latestMatchId !== null &&
+    String(stored?.latestMatchId ?? "") !== String(latestMatchId);
   const hourlyDue = !stored || (Date.now() - stored.publishedAt) >= ONE_HOUR_MS;
 
   if (!newMatch && !hourlyDue) {

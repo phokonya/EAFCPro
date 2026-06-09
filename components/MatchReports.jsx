@@ -54,12 +54,15 @@ export default function MatchReports({ matches, loading, clubName, clubId }) {
                       {m.goalsFor}–{m.goalsAgainst}
                     </p>
 
-                    {m.topPerformer && (
-                      <div className="hidden items-center gap-2 rounded-badge bg-club-red/10 px-3 py-1.5 text-xs font-semibold text-club-red sm:flex">
-                        <Star size={13} />
-                        {m.topPerformer.name} · {m.topPerformer.rating.toFixed(1)}★
-                      </div>
-                    )}
+                    {(() => {
+                      const motm = m.players.find((p) => p.motm);
+                      return motm ? (
+                        <div className="hidden items-center gap-2 rounded-badge bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-500 sm:flex">
+                          <Star size={13} fill="currentColor" />
+                          {motm.name} · {motm.rating.toFixed(1)}
+                        </div>
+                      ) : null;
+                    })()}
 
                     <ChevronDown
                       size={18}
@@ -78,16 +81,14 @@ export default function MatchReports({ matches, loading, clubName, clubId }) {
                         <CopyButton getText={() => discordText} label="Copy report for Discord" />
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[560px] border-collapse text-sm">
+                        <table className="w-full min-w-[360px] border-collapse text-sm">
                           <thead>
                             <tr className="text-left text-xs uppercase tracking-wide text-club-black/50 dark:text-club-white/50">
                               <th className="px-3 py-2 font-semibold">Player</th>
                               <th className="px-3 py-2 font-semibold">Pos</th>
                               <th className="px-3 py-2 text-right font-semibold">Goals</th>
-                              <th className="px-3 py-2 text-right font-semibold">Assists</th>
                               <th className="px-3 py-2 text-right font-semibold">Rating</th>
-                              <th className="px-3 py-2 text-right font-semibold">Pass %</th>
-                              <th className="px-3 py-2 text-right font-semibold">Tackles</th>
+                              <th className="px-3 py-2 text-right font-semibold">Cards</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -99,27 +100,31 @@ export default function MatchReports({ matches, loading, clubName, clubId }) {
                                   className="border-t border-club-black/5 dark:border-club-white/5"
                                 >
                                   <td className="px-3 py-2 font-semibold">
-                                    {p.name}
-                                    {p.motm && (
-                                      <Star
-                                        size={12}
-                                        className="ml-1 inline -translate-y-px text-amber-400"
-                                        fill="currentColor"
-                                      />
-                                    )}
+                                    <span className="flex items-center gap-1.5">
+                                      {p.name}
+                                      {p.motm && (
+                                        <Star
+                                          size={12}
+                                          className="-translate-y-px text-amber-400"
+                                          fill="currentColor"
+                                        />
+                                      )}
+                                    </span>
                                   </td>
                                   <td className="px-3 py-2 text-club-black/60 dark:text-club-white/60">
                                     {p.position}
                                   </td>
-                                  <td className="px-3 py-2 text-right">{p.goals}</td>
-                                  <td className="px-3 py-2 text-right">{p.assists}</td>
+                                  <td className="px-3 py-2 text-right">
+                                    {p.goals > 0 ? p.goals : "—"}
+                                  </td>
                                   <td className="px-3 py-2 text-right font-semibold">
                                     {p.rating.toFixed(1)}
                                   </td>
                                   <td className="px-3 py-2 text-right">
-                                    {p.passAccuracy.toFixed(0)}%
+                                    {p.redCards > 0
+                                      ? <span className="inline-block rounded bg-red-500 px-1.5 py-0.5 text-[11px] font-bold text-white">{p.redCards}</span>
+                                      : "—"}
                                   </td>
-                                  <td className="px-3 py-2 text-right">{p.tacklesMade}</td>
                                 </tr>
                               ))}
                           </tbody>
