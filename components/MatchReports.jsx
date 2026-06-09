@@ -87,6 +87,7 @@ export default function MatchReports({ matches, loading, clubName, clubId }) {
                               <th className="px-3 py-2 font-semibold">Player</th>
                               <th className="px-3 py-2 font-semibold">Pos</th>
                               <th className="px-3 py-2 text-right font-semibold">Goals</th>
+                              <th className="px-3 py-2 text-right font-semibold">Passes</th>
                               <th className="px-3 py-2 text-right font-semibold">Rating</th>
                               <th className="px-3 py-2 text-right font-semibold">Cards</th>
                             </tr>
@@ -116,6 +117,9 @@ export default function MatchReports({ matches, loading, clubName, clubId }) {
                                   </td>
                                   <td className="px-3 py-2 text-right">
                                     {p.goals > 0 ? p.goals : "—"}
+                                  </td>
+                                  <td className="px-3 py-2 text-right">
+                                    {p.passesMade > 0 ? p.passesMade : "—"}
                                   </td>
                                   <td className="px-3 py-2 text-right font-semibold">
                                     {p.rating.toFixed(1)}
