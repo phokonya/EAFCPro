@@ -115,7 +115,6 @@ export default function MatchReports({ matches, loading, clubName }) {
                               <th className="px-3 py-2 text-right">G</th>
                               <th className="px-3 py-2 text-right">A</th>
                               <th className="px-3 py-2 text-right">Pass / Acc</th>
-                              <th className="px-3 py-2 text-right">Shots / Acc</th>
                               <th className="px-5 py-2 text-right">Rating</th>
                             </tr>
                           </thead>
@@ -189,22 +188,6 @@ export default function MatchReports({ matches, loading, clubName }) {
                                         {p.passAccuracy > 0 && (
                                           <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">
                                             ({p.passAccuracy.toFixed(0)}%)
-                                          </span>
-                                        )}
-                                      </span>
-                                    ) : (
-                                      <span className="text-club-black/25 dark:text-club-white/25">—</span>
-                                    )}
-                                  </td>
-
-                                  {/* Shots + accuracy */}
-                                  <td className="px-3 py-2.5 text-right tabular-nums">
-                                    {p.shots > 0 ? (
-                                      <span className="text-club-black/70 dark:text-club-white/70">
-                                        {p.shots}
-                                        {p.shotAccuracy > 0 && (
-                                          <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">
-                                            ({p.shotAccuracy.toFixed(0)}%)
                                           </span>
                                         )}
                                       </span>

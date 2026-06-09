@@ -122,7 +122,6 @@ export async function GET() {
     const { buildMatchHistory, computeHotAndCold, computeMvpRanking, normalizeMember } = await import("../../../lib/stats");
     const { buildNewsroomBriefs } = await import("../../../lib/newsroom");
     const { toArray } = await import("../../../lib/eaApi");
-    const { TRANSFERS } = await import("../../../lib/transfers");
     const clubId = getKnownClubId("Harare");
     const [matchesRes, membersRes] = await Promise.allSettled([
       getLeagueMatchesServer(clubId),
@@ -136,7 +135,6 @@ export async function GET() {
       members,
       mvpRanking: computeMvpRanking(matchHistory),
       hotAndCold: computeHotAndCold(matchHistory),
-      transfers: TRANSFERS,
     });
     out.briefs = `ok — ${briefs.length} briefs: ${briefs.map((b) => b.category).join(", ")}`;
   } catch (e) {

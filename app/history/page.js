@@ -82,23 +82,17 @@ function aggregatePlayers(matches) {
     for (const p of m.players || []) {
       if (!p.name || p.name === "Unknown") continue;
       if (!map.has(p.name)) {
-        map.set(p.name, { name: p.name, position: p.position || "—", apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0, shots: 0, shotsOnTarget: 0 });
+        map.set(p.name, { name: p.name, position: p.position || "—", apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 });
       }
       const s = map.get(p.name);
-      s.apps          += 1;
-      s.goals         += p.goals         || 0;
-      s.assists       += p.assists       || 0;
-      s.ratingSum     += p.rating        || 0;
-      s.shots         += p.shots         || 0;
-      s.shotsOnTarget += p.shotsOnTarget || 0;
+      s.apps      += 1;
+      s.goals     += p.goals   || 0;
+      s.assists   += p.assists || 0;
+      s.ratingSum += p.rating  || 0;
       if (p.motm) s.motm += 1;
     }
   }
-  return [...map.values()].map((s) => ({
-    ...s,
-    avgRating:    s.apps > 0   ? s.ratingSum / s.apps      : 0,
-    shotAccuracy: s.shots > 0  ? (s.shotsOnTarget / s.shots) * 100 : 0,
-  }));
+  return [...map.values()].map((s) => ({ ...s, avgRating: s.apps > 0 ? s.ratingSum / s.apps : 0 }));
 }
 
 function PlayerStatsTable({ matches }) {
@@ -117,7 +111,6 @@ function PlayerStatsTable({ matches }) {
     { key: "apps",      label: "Apps"       },
     { key: "goals",     label: "Goals"      },
     { key: "assists",   label: "Assists"    },
-    { key: "shots",     label: "Shots"      },
     { key: "motm",      label: "MOTM"       },
   ];
 
@@ -152,7 +145,6 @@ function PlayerStatsTable({ matches }) {
                 <th className="px-3 py-2.5 text-right">Apps</th>
                 <th className="px-3 py-2.5 text-right">Goals</th>
                 <th className="px-3 py-2.5 text-right">Assists</th>
-                <th className="px-3 py-2.5 text-right">Shots / Acc</th>
                 <th className="px-3 py-2.5 text-right">MOTM</th>
                 <th className="px-5 py-2.5 text-right">Avg Rating</th>
               </tr>
@@ -182,16 +174,6 @@ function PlayerStatsTable({ matches }) {
                     {p.assists > 0
                       ? <span className="font-semibold">{p.assists}</span>
                       : <span className="text-club-black/25 dark:text-club-white/25">—</span>}
-                  </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {p.shots > 0 ? (
-                      <span className="text-club-black/70 dark:text-club-white/70">
-                        {p.shots}
-                        {p.shotAccuracy > 0 && (
-                          <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">({p.shotAccuracy.toFixed(0)}%)</span>
-                        )}
-                      </span>
-                    ) : <span className="text-club-black/25 dark:text-club-white/25">—</span>}
                   </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">
                     {p.motm > 0
@@ -225,7 +207,6 @@ function PlayerTable({ players }) {
             <th className="px-3 py-2 text-right">G</th>
             <th className="px-3 py-2 text-right">A</th>
             <th className="px-3 py-2 text-right">Pass / Acc</th>
-            <th className="px-3 py-2 text-right">Shots / Acc</th>
             <th className="px-5 py-2 text-right">Rating</th>
           </tr>
         </thead>
@@ -267,16 +248,6 @@ function PlayerTable({ players }) {
                     {p.passesMade}
                     {p.passAccuracy > 0 && (
                       <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">({p.passAccuracy.toFixed(0)}%)</span>
-                    )}
-                  </>
-                ) : <span className="text-club-black/25 dark:text-club-white/25">—</span>}
-              </td>
-              <td className="px-3 py-2.5 text-right tabular-nums text-club-black/70 dark:text-club-white/70">
-                {p.shots > 0 ? (
-                  <>
-                    {p.shots}
-                    {p.shotAccuracy > 0 && (
-                      <span className="ml-1 text-[11px] text-club-black/45 dark:text-club-white/45">({p.shotAccuracy.toFixed(0)}%)</span>
                     )}
                   </>
                 ) : <span className="text-club-black/25 dark:text-club-white/25">—</span>}

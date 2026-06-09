@@ -194,7 +194,6 @@ export default function HarareTimes() {
   }
 
   const articles       = edition?.articles ?? [];
-  const transfers      = edition?.transfers ?? [];
   const featured       = articles.find((a) => a.featured) ?? articles[0] ?? null;
   const rest           = articles.filter((a) => a !== featured);
   const categories     = ["ALL", ...Array.from(new Set(rest.map((a) => a.category)))];
@@ -228,32 +227,6 @@ export default function HarareTimes() {
       {/* ── Error ── */}
       {status === "error" && (
         <ErrorState error={error} onRetry={handleRetry} retrying={retrying} />
-      )}
-
-      {/* ── Transfer highlights ── */}
-      {status === "ok" && transfers.length > 0 && (
-        <div className="mb-5 space-y-2">
-          {transfers.map((t, i) => (
-            <div
-              key={i}
-              className={`flex items-center gap-3 rounded-card border px-4 py-3 text-sm font-semibold ${
-                t.type === "in"
-                  ? "border-emerald-500/30 bg-emerald-500/8 text-emerald-600 dark:text-emerald-400"
-                  : "border-red-500/30 bg-red-500/8 text-red-600 dark:text-red-400"
-              }`}
-            >
-              <span className="text-base">{t.type === "in" ? "✅" : "🔴"}</span>
-              <span>
-                {t.type === "in" ? "New signing:" : "Departure:"}{" "}
-                <span className="font-black">{t.name}</span>
-                {t.position && t.position !== "—" && (
-                  <span className="ml-1.5 text-[11px] font-normal opacity-70">({t.position})</span>
-                )}
-              </span>
-              <span className="ml-auto text-[10px] font-normal opacity-50 shrink-0">Squad update</span>
-            </div>
-          ))}
-        </div>
       )}
 
       {/* ── Articles ── */}
