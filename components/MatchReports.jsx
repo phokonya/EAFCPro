@@ -72,16 +72,6 @@ export default function MatchReports({ matches, loading, clubName }) {
                       </span>
                     </div>
 
-                    {/* MOTM chip — always visible */}
-                    {motm && (
-                      <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                        <Star size={11} fill="currentColor" />
-                        {motm.name}
-                        <span className="opacity-70">·</span>
-                        {motm.rating.toFixed(1)}
-                      </div>
-                    )}
-
                     {/* Date */}
                     <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
                       {formatDate(m.timestamp)}
@@ -104,6 +94,12 @@ export default function MatchReports({ matches, loading, clubName }) {
                           <p className="text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
                             Player performances · {formatDate(m.timestamp)}
                           </p>
+                          {motm && (
+                            <div className="flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                              <Star size={11} fill="currentColor" />
+                              MOTM: {motm.name} · {motm.rating.toFixed(1)}
+                            </div>
+                          )}
                           <OpponentForm clubId={m.opponentId} label={`${m.opponentName} form`} />
                         </div>
                         <CopyButton getText={() => formatMatchForDiscord(m, clubName)} label="Copy for Discord" />

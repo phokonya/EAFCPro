@@ -284,14 +284,6 @@ function MatchRow({ match }) {
           <span className="truncate text-club-black/60 dark:text-club-white/60">{match.opponentName}</span>
         </div>
 
-        {/* MOTM chip — always visible */}
-        {motm && (
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            <Star size={11} fill="currentColor" />
-            {motm.name} · {motm.rating?.toFixed(1)}
-          </div>
-        )}
-
         <span className="hidden text-xs text-club-black/40 dark:text-club-white/40 sm:block shrink-0">
           {formatDate(match.timestamp)}
         </span>
@@ -308,6 +300,12 @@ function MatchRow({ match }) {
             <p className="text-[11px] font-semibold uppercase tracking-widest text-club-black/40 dark:text-club-white/40">
               Player performances · {formatDate(match.timestamp)}
             </p>
+            {motm && (
+              <div className="flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <Star size={11} fill="currentColor" />
+                MOTM: {motm.name} · {motm.rating?.toFixed(1)}
+              </div>
+            )}
             <OpponentForm clubId={match.opponentId} label={`${match.opponentName} form`} />
           </div>
           {match.players?.length > 0 && <PlayerTable players={match.players} />}
