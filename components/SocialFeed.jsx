@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Users, AlertTriangle, RefreshCw } from "lucide-react";
 import { Card, SectionTitle, Skeleton } from "./ui";
+import ClubCrest from "./ClubCrest";
 
 function timeAgo(ts) {
   const diff = Date.now() - ts;
@@ -48,7 +49,7 @@ function FanPost({ reaction }) {
   );
 }
 
-export default function SocialFeed() {
+export default function SocialFeed({ clubId, clubName }) {
   const [reactions, setReactions] = useState([]);
   const [status,    setStatus]    = useState("loading"); // "loading" | "empty" | "ok" | "error"
   const [error,     setError]     = useState(null);
@@ -104,7 +105,8 @@ export default function SocialFeed() {
         title="The Stands"
         action={
           status === "ok" ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-club-black/40 dark:text-club-white/40">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-club-black/40 dark:text-club-white/40">
+              {clubId && <ClubCrest clubId={clubId} clubName={clubName} size={18} />}
               <Users size={12} /> {reactions.length} fans
             </span>
           ) : null

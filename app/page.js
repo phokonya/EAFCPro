@@ -182,6 +182,7 @@ export default function DashboardPage() {
           error={error}
           overview={overview}
           clubName={clubName}
+          clubId={clubId}
         />
 
         {bannerNote && (
@@ -194,12 +195,12 @@ export default function DashboardPage() {
           <>
             <div id="community" className="grid grid-cols-1 lg:grid-cols-[2fr_1fr]">
               <HarareTimes />
-              <SocialFeed />
+              <SocialFeed clubId={clubId} clubName={clubName} />
             </div>
             <Leaderboard members={normalizedMembers} loading={loading} clubName={clubName} />
-            <MatchReports matches={matchHistory} loading={loading} clubName={clubName} />
+            <MatchReports matches={matchHistory} loading={loading} clubName={clubName} clubId={clubId} />
             <FormTracker matches={matchHistory} loading={loading} />
-            <MvpCard ranking={mvpRanking} loading={loading} clubName={clubName} />
+            <MvpCard ranking={mvpRanking} loading={loading} clubName={clubName} clubId={clubId} />
             <SquadAwards awards={squadAwards} loading={loading} clubName={clubName} />
             <TrophyRoom clubName={clubName} />
             <ClubWire

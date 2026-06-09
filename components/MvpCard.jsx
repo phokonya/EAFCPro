@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { Crown, Download, Medal } from "lucide-react";
 import { Card, SectionTitle, Skeleton, CopyButton, Pill } from "./ui";
+import ClubCrest from "./ClubCrest";
 
-export default function MvpCard({ ranking, loading, clubName }) {
+export default function MvpCard({ ranking, loading, clubName, clubId }) {
   const cardRef = useRef(null);
   const [exporting, setExporting] = useState(false);
 
@@ -80,9 +81,7 @@ export default function MvpCard({ ranking, loading, clubName }) {
             >
               <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-club-red/20 blur-3xl" />
               <div className="relative flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/20 text-amber-400 ring-1 ring-amber-400/40">
-                  <Crown size={24} />
-                </span>
+                <ClubCrest clubId={clubId} clubName={clubName} size={48} />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.25em] text-club-red">
                     {clubName} MVP

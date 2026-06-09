@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Search, Shield, Trophy, Target, ShieldAlert } from "lucide-react";
+import { Search, Trophy, Target, ShieldAlert } from "lucide-react";
 import { Card, Skeleton, StatusBanner } from "./ui";
+import ClubCrest from "./ClubCrest";
 
 export default function ClubHeader({
   query,
@@ -11,6 +12,7 @@ export default function ClubHeader({
   error,
   overview,
   clubName,
+  clubId,
 }) {
   const [draft, setDraft] = useState(query);
   const debounceRef = useRef(null);
@@ -106,9 +108,7 @@ export default function ClubHeader({
           <Card className="overflow-hidden">
             <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-club-red/15 text-club-red ring-1 ring-club-red/30">
-                  <Shield size={28} />
-                </div>
+                <ClubCrest clubId={clubId} clubName={overview.name} size={64} />
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-tight">{overview.name}</h2>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-club-black/60 dark:text-club-white/60">

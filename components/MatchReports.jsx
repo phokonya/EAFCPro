@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { ChevronDown, Star } from "lucide-react";
 import { Card, SectionTitle, ResultBadge, Skeleton, CopyButton } from "./ui";
+import ClubCrest from "./ClubCrest";
 
-export default function MatchReports({ matches, loading, clubName }) {
+export default function MatchReports({ matches, loading, clubName, clubId }) {
   const [openId, setOpenId] = useState(null);
 
   return (
@@ -37,11 +38,14 @@ export default function MatchReports({ matches, loading, clubName }) {
                     <ResultBadge result={m.result} size="lg" />
 
                     <div className="min-w-[10rem] flex-1">
-                      <p className="font-bold">
-                        {clubName} <span className="text-club-black/40 dark:text-club-white/40">vs</span>{" "}
-                        {m.opponentName}
-                      </p>
-                      <p className="text-xs text-club-black/50 dark:text-club-white/50">
+                      <div className="flex items-center gap-2 font-bold">
+                        <ClubCrest clubId={clubId} clubName={clubName} size={22} />
+                        <span>{clubName}</span>
+                        <span className="text-club-black/40 dark:text-club-white/40">vs</span>
+                        <ClubCrest clubId={m.opponentId} clubName={m.opponentName} size={22} />
+                        <span>{m.opponentName}</span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-club-black/50 dark:text-club-white/50">
                         {formatDate(m.timestamp)}
                       </p>
                     </div>
